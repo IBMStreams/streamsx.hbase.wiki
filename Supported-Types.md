@@ -10,7 +10,7 @@ The types supported by HBASE itself are `byte[]`.  In this page, we describe how
  `ustring` in tuple | `byte[]` | `myString.getBytes(charset)` | `charset` can be supplied as an operator parameter, and defaults to "UTF-8" | 
  `ustring`, `rstring` in parameter | `byte[]` | `myString.getBytes(charset)` | `charset` can be supplied as an operator parameter, and defaults to "UTF-8" |
  `rstring` in tuple | `byte[]` | `myString.getBytes("UTF-8")` |  |
- `blob` | `byte[]` | `myBlob.getByteBuffer().toArray()` |  |
+ `blob` | `byte[]` | `myBlob.getInputStream().read(toReturn,0,(int)myBlob.getLength());` |  |
  streams attribute name | `byte[]` | `attrName.getBytes(charset)` |  See PutRecord sample for this use. |
 
 ## HBASE to Streams
