@@ -1,11 +1,18 @@
+Consistent cut allows for at-least-once tuple processing.
+
+Operators in a consistent region need to handle
+* drain (which is used to produce a consistent state across all operators) 
+* checkpoint (used to save information at that consistent state, if any) 
+* reset (to recover to a consistent state)
+
+Below is the proposal on how the operators will be modified. 
+
 ### HBASEIncrement
 **Code** Disallow in a consistent region.  
 **Documentation** HBASEIncrement is not allowed in consistent region.  Incrementing twice (which would happen after a reset) is not sensible behavior.
 
 ###HBASEScan
-**Code** In source mode, need to add permit support so it can handle drain and reset calls properly.
-
-**Documentation** On reset, the scan starts from the key where it left off; the table may have changed in the between the checkpoint and the reset.  
+**Code** In source mode, need to add permit support so it can handle drain and reset calls properly.  **Documentation** On reset, the scan starts from the key where it left off; the table may have changed in the between the checkpoint and the reset.  
 
 ###HBASEPut 
 **Code** Ensure the drain empties the buffer.  
@@ -20,8 +27,7 @@ That sort of problem may be avoidable using checkAndPut and some additional logi
 **Documention**  See the potential problem when used in combination with HBASEPut.
 
 ###HBASEDelete
-**Code** Disable if deleteAllVersions is false.  On drain, empty the buffer.
-
+**Code** Disable if deleteAllVersions is false.  On drain, empty the buffer.   
 **Documentation**  If deleteAllVersions is true, then two deletes have the same effect as a single later delete, but when deleteAllVersions is false, if there's a reset then you'd end up in a strange state in which you'd delete two versions of value instead of one--for this reason, we disallow deleteAllVersions in a consistent region.  On drain, HBASEDelete applies all outstanding deletes if it has any in the buffer.  No special action is taken on reset.  
 
 
