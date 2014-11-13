@@ -21,6 +21,10 @@ Below is the proposal on how the operators will be modified.
 Note that this can result in undesirable behavior, if the consistent region involves a Get-modify-Put.  For example, if the operator does a Get, then increments the value, and then does a Put to the same spot, if there is a reset, some row keys may be incremented twice.  
 
 That sort of problem may be avoidable using checkAndPut and some additional logic. 
+   
+**Alternative** An alternative would be to internally convert every Put to a checkAndPut to a column qualifier using an update id including the region sequence number and something else.  This "something else" gets complicated--if it's a plain old sequence number, it's easy to store and manage, but then a non-deterministic tuple arrival after a reset would result in some Puts being applied twice, and some being applied never.  An alternative would be keep an table of counters in the operator for each row or row-column-entry, this could be quite large.
+ 
+Also, it's hard to see how to support a user-specified checkAndPut in this mode.   
 
 ###HBASEGet 
 **Code** No code changes.  
