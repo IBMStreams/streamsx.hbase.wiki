@@ -5,6 +5,13 @@ Operators in a consistent region need to handle
 * checkpoint (used to save information at that consistent state, if any) 
 * reset (to recover to a consistent state)
 
+###Goal
+
+Our goal is to:
+* Make the common case fast.  The common case is when there are no resets; if possible to avoid it, we don't want to encumber that path.
+* If a reset occurs, by the next drain, we'd like the HBASE state to be as if the reset had never occurred.  We do not (and cannot) achieve that exactly; in this case, what we actually aim for is that when the drain occurs after a reset, the _latest_ version of each value in the table is the same as it would have been if the reset had never happened.  The proposals below don't achieve this in the case where the consistent region (or another process) includes a Get-Modify-Put where the Get and Put are reading and writing the same entry.  
+
+### Proposal
 Below is the proposal on how the operators will be modified. 
 
 ### HBASEIncrement
