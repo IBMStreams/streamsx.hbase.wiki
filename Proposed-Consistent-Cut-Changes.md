@@ -1,8 +1,8 @@
 Consistent cut allows for at-least-once tuple processing.
 
 Operators in a consistent region need to handle
-* drain (which is used to produce a consistent state across all operators) 
-* checkpoint (used to save information at that consistent state, if any) 
+* drain (used to ensure that the operator has fully processed all the tuples received so far) 
+* checkpoint (used to save operator state, if any) 
 * reset (to recover to a consistent state)
 
 ###Goal
