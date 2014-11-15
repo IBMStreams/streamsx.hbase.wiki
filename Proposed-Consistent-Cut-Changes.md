@@ -1,4 +1,4 @@
-Consistent cut allows for at-least-once tuple processing.
+[Consistent Cut](https://www-01.ibm.com/support/knowledgecenter/SSCRJU_3.2.2/com.ibm.streams.dev.doc/doc/consistentregions.html) helps support at-least-once tuple processing.  Follow the link to the knowledge page center for details.
 
 Operators in a consistent region need to handle
 * drain (used to ensure that the operator has fully processed all the tuples received so far) 
