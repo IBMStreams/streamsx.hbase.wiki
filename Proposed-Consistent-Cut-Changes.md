@@ -1,3 +1,5 @@
+The discussion thread for this proposal is [here](https://github.com/IBMStreams/streamsx.hbase/issues/49).
+
 [Consistent Cut](https://www-01.ibm.com/support/knowledgecenter/SSCRJU_3.2.2/com.ibm.streams.dev.doc/doc/consistentregions.html) helps support at-least-once tuple processing.  Follow the link to the knowledge page center for details.
 
 Operators in a consistent region need to handle
