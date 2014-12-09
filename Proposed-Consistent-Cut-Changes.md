@@ -27,13 +27,46 @@ Below is the proposal on how the operators will be modified.
 **Code** Ensure the drain empties the buffer.  
 **Documentation** Since two identical Puts have the same effect as a single put at the later time, we allow HBASEPut to be in a consistent region.  On drain, any buffered Puts are applies.  No special action happens on reset.
 
-Note that this can result in undesirable behavior, if the consistent region involves a Get-modify-Put.  For example, if the operator does a Get, then increments the value, and then does a Put to the same spot, if there is a reset, some row keys may be incremented twice.  
+Note that this can result in undesirable behavior, if the consistent region involves a Get-modify-Put.  For example, consider the code below.  It uses HBASEGet to query the value, increments the value, and then Puts the values back in the same place.  If there's a recent, all the rows so modified before the reset will end up being modified twice.  
 
+```
+stream<rstring row, rstring value> GetStream = HBASEGet(RowStream) {
+     param 
+        rowAttrName: "row";
+        valueAttrName: "value";
+        staticColumnFamily: "all";
+        staticColumnQualifier: "all";
+}
+
+stream<rstring row, rstring newvalue> ToPut = Functor(GetStream) {
+output ToPut:
+    newvalue = (rstring)((int32)value + 1);
+}
+() as put = HBASEPut(ToPut) {
+   param
+     rowAttrName: "row";
+     valueAttrName: "newvalue";
+    staticColumnFamily: "all";
+     staticColumnQualifier: "all";
+}
+```
 That sort of problem may be avoidable using checkAndPut and some additional logic. 
    
-**Alternative** An alternative would be to internally convert every Put to a checkAndPut to a column qualifier using an update id including the region sequence number and something else.  This "something else" gets complicated--if it's a plain old sequence number, it's easy to store and manage, but then a non-deterministic tuple arrival after a reset would result in some Puts being applied twice, and some being applied never.  An alternative would be keep an table of counters in the operator for each row or row-column-entry, this could be quite large.
- 
-Also, it's hard to see how to support a user-specified checkAndPut in this mode.   
+**Alternative** An alternative would be to internally convert every Put to a checkAndPut.  The checkAndPut function allows you to Put a value only if an certain cell in the same row has a given value (or doesn't exist) so we could avoid making a change if had already been made.  
+
+One way to do this would be to keep a sequence number for each row & column family.  When a tuple arrives for a put:
+* If the put is `(r,cf:cq,v)`, instead of calling Put, 
+    * if there was no sequence number in the map, we use checkAndPut with value to check being the row `r`, and column such as `cf:cq_streams_seq_num` with no value, and at the same time as we put `(r,cf:cq,v)`, we also put `(r,cf:cq_streams_seq_num,0)`, and put 0 in the map as the sequence number for the row and that column family.
+    * If there was a sequence number in the map, let's call it `i`.   Use use checkAndPut with the check being row `r`, the column `cf:streams_seq_num`, and the value `i`, and we put `(r,cf:cq_streams_seq_num,i+1)` into HBase, and increment `i` in our internal tables.  
+
+On drain: do nothing.
+On checkpoint: save the counters.
+On reset: restore the counters.  
+
+Downsides
+* We have to maintain a big table of counters.  We may be able to reduce this somewhat.
+* Also, it's hard to see how to support a user-specified checkAndPut in this mode.   
+* We are storing a small amount of extra stuff in the table.  
 
 ###HBASEGet 
 **Code** No code changes.  
