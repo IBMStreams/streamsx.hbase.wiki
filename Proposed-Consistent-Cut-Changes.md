@@ -52,21 +52,21 @@ output ToPut:
 ```
 That sort of problem may be avoidable using checkAndPut and some additional logic. 
    
-**Alternative** An alternative would be to internally convert every Put to a checkAndPut.  The checkAndPut function allows you to Put a value only if an certain cell in the same row has a given value (or doesn't exist) so we could avoid making a change if had already been made.  
+**Alternative** An alternative would be to internally convert every Put to a checkAndPut.  The checkAndPut API calls allows you to Put a value only if an certain cell in the same row has a given value (or doesn't exist).  With this, we could avoid making a change that had already been made.  I did not include it in the proposal because:
+* It requires state external to the operator in the HBase table.  This state will probably need to be cleaned up at some point.
+* It will likely slow down the normal operations (since the Puts can be batched, but checkAndPut cannot be).
+* The algorithm to do it can be implemented entirely in the SPL level, with no special support in the HBASEPut operator.  If that's done, it's clear to the user what extra state is being used, and how and when to clean up is their decision.   
 
-One way to do this would be to keep a sequence number for each row & column family.  When a tuple arrives for a put:
+Here's an example of what this would look like.  We'd keep a sequence number for each row & column family.  When a tuple arrives for a put:
 * If the put is `(r,cf:cq,v)`, instead of calling Put, 
     * if there was no sequence number in the map, we use checkAndPut with value to check being the row `r`, and column such as `cf:cq_streams_seq_num` with no value, and at the same time as we put `(r,cf:cq,v)`, we also put `(r,cf:cq_streams_seq_num,0)`, and put 0 in the map as the sequence number for the row and that column family.
-    * If there was a sequence number in the map, let's call it `i`.   Use use checkAndPut with the check being row `r`, the column `cf:streams_seq_num`, and the value `i`, and we put `(r,cf:cq_streams_seq_num,i+1)` into HBase, and increment `i` in our internal tables.  
+    * If there was a sequence number in the map, let's call it `i`.   Use use checkAndPut with the check being row `r`, the column `cf:streams_seq_num`, and the value `i`, and we put `(r,cf:cq_streams_seq_num,i+1)` into HBase along with the `(r,cf:cq,v)`, and increment `i` in our internal tables.  
 
 On drain: do nothing.
 On checkpoint: save the counters.
 On reset: restore the counters.  
 
-Downsides
-* We have to maintain a big table of counters.  We may be able to reduce this somewhat.
-* Also, it's hard to see how to support a user-specified checkAndPut in this mode.   
-* We are storing a small amount of extra stuff in the table.  
+Instead of using `streams_seq_num` has the column qualifier, we could use the consistent region sequence number, and then the set of counters we'd have to save would correspond to only one consistent region.  However, this would mean we'd need something to clean up the column qualifiers for the retired consistent regions.  
 
 ###HBASEGet 
 **Code** No code changes.  
