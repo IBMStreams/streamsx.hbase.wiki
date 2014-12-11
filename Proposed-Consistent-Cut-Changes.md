@@ -21,7 +21,8 @@ Below is the proposal on how the operators will be modified.
 **Documentation** HBASEIncrement is not allowed in consistent region.  Incrementing twice (which would happen after a reset) is not sensible behavior.
 
 ###HBASEScan
-**Code** In source mode, need to add permit support so it can handle drain and reset calls properly.  **Documentation** On reset, the scan starts from the key where it left off; the table may have changed in the between the checkpoint and the reset.  
+**Code** In source mode, need to add permit support so it can handle drain and reset calls properly.   We will require that <code>maxThreads</code> is one in a consistent region for this version, and remove that constraint later.    
+**Documentation** On reset, the scan starts from the key where it left off; the table may have changed in the between the checkpoint and the reset.  
 
 ###HBASEPut 
 **Code** Ensure the drain empties the buffer.  
