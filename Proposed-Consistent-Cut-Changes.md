@@ -21,11 +21,13 @@ Below is the proposal on how the operators will be modified.
 **Documentation** HBASEIncrement is not allowed in consistent region.  Incrementing twice (which would happen after a reset) is not sensible behavior.
 
 ###HBASEScan
-**Code** In source mode, need to add permit support so it can handle drain and reset calls properly.   We will require that <code>maxThreads</code> is one in a consistent region for this version, and remove that constraint later.    
+**Code** There are two cases, one in which HBASEScan has an input port, and the second in which it does not. 
+* With input port, we'll require that it not be the start of a consistent region.  No special support for drain, reset, or checkpoint.
+* With no input port,  need to add permit support so it can handle drain and reset calls properly.   We'll have an internal variable (not exposed as a parameter at this time) to determine how many rows to process per permit acquisition.  We may require that <code>maxThreads</code> is one in a consistent region for this version, and remove that constraint later.  We'll have to checkpoint the current row for all threads.   
 **Documentation** On reset, the scan starts from the key where it left off; the table may have changed in the between the checkpoint and the reset.  
 
 ###HBASEPut 
-**Code** Ensure the drain empties the buffer.  
+**Code** Not allowed as a source in a consistent region.  Ensure the drain empties the buffer.  
 **Documentation** Since two identical Puts have the same effect as a single put at the later time, we allow HBASEPut to be in a consistent region.  On drain, any buffered Puts are applies.  No special action happens on reset.
 
 Note that this can result in undesirable behavior, if the consistent region involves a Get-modify-Put.  For example, consider the code below.  It uses HBASEGet to query the value, increments the value, and then Puts the values back in the same place.  If there's a recent, all the rows so modified before the reset will end up being modified twice.  
@@ -70,11 +72,11 @@ On reset: restore the counters.
 Instead of using `streams_seq_num` has the column qualifier, we could use the consistent region sequence number, and then the set of counters we'd have to save would correspond to only one consistent region.  However, this would mean we'd need something to clean up the column qualifiers for the retired consistent regions.  
 
 ###HBASEGet 
-**Code** No code changes.  
+**Code** Not allowed as a source in a consistent region; no other code changes.  
 **Documention**  See the potential problem when used in combination with HBASEPut.
 
 ###HBASEDelete
-**Code** Disable if deleteAllVersions is false.  On drain, empty the buffer.   
+**Code** Not allowed as a source in a consistent region.  Disable if deleteAllVersions is false.  On drain, empty the buffer.   
 **Documentation**  If deleteAllVersions is true, then two deletes have the same effect as a single later delete, but when deleteAllVersions is false, if there's a reset then you'd end up in a strange state in which you'd delete two versions of value instead of one--for this reason, we disallow deleteAllVersions in a consistent region.  On drain, HBASEDelete applies all outstanding deletes if it has any in the buffer.  No special action is taken on reset.  
 
 
