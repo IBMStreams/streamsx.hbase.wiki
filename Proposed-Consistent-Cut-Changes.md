@@ -59,6 +59,7 @@ That sort of problem may be avoidable using checkAndPut and some additional logi
 * It requires state external to the operator in the HBase table.  This state will probably need to be cleaned up at some point.
 * It will likely slow down the normal operations (since the Puts can be batched, but checkAndPut cannot be).
 * The algorithm to do it can be implemented entirely in the SPL level, with no special support in the HBASEPut operator.  If that's done, it's clear to the user what extra state is being used, and how and when to clean up is their decision.   
+<Samantha:  Please make sure that this limitation is documented.  Can we also have a sample that demonstrates how the user can get around the problem.  Does it make sense to provide a composite that gets around the problem?)
 
 Here's an example of what this would look like.  We'd keep a sequence number for each row & column family.  When a tuple arrives for a put:
 * If the put is `(r,cf:cq,v)`, instead of calling Put, 
