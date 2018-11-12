@@ -2,5 +2,5 @@ Welcome to the streamsx.hbase wiki!
 
 [Getting Started with Developing HBASE Toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/Getting-Started-with-Developing-HBASE-Toolkit)
 
-[How to use kerberos authentication in streamsx.hdfs toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-kerberos-authentication-in-streamsx.hbase-toolkit)
+[How to use kerberos authentication in streamsx.hbase toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-kerberos-authentication-in-streamsx.hbase-toolkit)
 
