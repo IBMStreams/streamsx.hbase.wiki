@@ -1,9 +1,11 @@
 ## How to use kerberos authentication in streamsx.hbase toolkit
 
-This document describes a step by step instruction for installation and configuration of Ambari and start the HBASE and HBase services and using the principal and keys in stremasx.hbase toolkit.
+The streamsx.hbase toolkit supports from version 1.3.1 **kerberos authentication**.
+
+This document describes a step by step instruction for installation and configuration of **Ambari** and start the HBASE and HBase services and using the principal and keys in stremasx.hbase toolkit.
 
 ## Ambari installation
-Here is a short installation and configuration guid for Ambari.
+Here is a short installation and configuration guide for Ambari.
 For detail information about the installation of Ambari check this link:
 https://docs.hortonworks.com/HDPDocuments/Ambari-2.6.2.2/bk_ambari-installation/content/install-ambari-server.html
  
@@ -61,7 +63,8 @@ open this link in your browse.
 default port is 8080
 default user: admin
 default password: admin
-It is possible to change all these defaults:
+It is possible to change all these defaults. More details in:
+
 https://ambari.apache.org/1.2.3/installing-hadoop-using-ambari/content/ambari-chap2-2a.html
  
  
@@ -82,18 +85,19 @@ Started Services
  
 Now you can login as root on your HDP server and copy the configuration files to your client:
 HBASE configuration file:
-/usr/hdp/current/hadoop-client/conf/hbase-seite.xml
+/usr/hdp/current/hbase-client/conf/hbase-seite.xml
  
 HBASE configuration file:
 /usr/hdp/current/hbase-client/conf/hbase-site.xml
 
 ## Installation and configuration of kerberos
-Login as root in your hadoop server
-
-Inthe follwoing example the realm name is HDP2 and the server is hdp21.hdp.ibm.com.
-You can change it with your realm name. 
+Login as root in your hadoop server and install kerberos.
 
     yum install krb5* -y
+
+### Kerberos configuration
+In the following example the realm name is HDP2 and the server is hdp21.hdp.ibm.com.
+You can change it with your realm name and your server name. 
 
 Edit Kerberos configuration file 
 
@@ -196,11 +200,12 @@ if everything goes well you can see like this status:
 
 
 ## Enabling of kerberos in Ambari
-Now you can open your ambari GUI and enable Kerberos
-It restarts all service and create principals and keytab files for every user.
-It is also possible to create your principals and keytab.
-           
+Now you can open your ambari GUI and enable Kerberos.
 
+It restarts all service and create principals and keytab files for every user.
+
+It is also possible to create your principals and keytab via kadmin tool.
+           
     
     kadmin -p root/admin@HDP2.COM
     Authenticating as principal root/admin@HDP2.COM with password.
@@ -235,6 +240,7 @@ It is also possible to create your principals and keytab.
 
 
 It creates keytab files and stors them in directory
+
 /etc/security/keytabs
 
     ls   /etc/security/keytabs/
@@ -260,22 +266,27 @@ It creates keytab files and stors them in directory
     zk.service.keytab
     
 The csv file with list of principals configured can be download using following Ambari URL 
-https://<ambari_hostname>:<port>/api/v1/clusters/<Cluster_name>/kerberos_identities?fields=*&format=csv 
-Where the placeholders <ambari_hostname> , <port> and <Cluster_name> has to be replaced with their corresponding values. 
+
+https://<ambari_hostname:port>/api/v1/clusters/<Cluster_name>/kerberos_identities?fields=*&format=csv 
+
+Where the placeholders <ambari_hostname:port> , and <Cluster_name> has to be replaced with your server corresponding values. 
 
 If you have another hadoop server, you can enable Kerberos authentication on your Hadoop cluster.
-The following links shows "how to enable the kerberos authentication".
+
+The following links shows "how to enable the kerberos authentication in **Hortenworks**, **Cloudera** and **IOP**".
 
  https://docs.hortonworks.com/HDPDocuments/HDP2/HDP-2.6.4/bk_security/content/_enabling_kerberos_security_in_ambari.html
+ 
  https://www.cloudera.com/documentation/enterprise/latest/topics/cm_sg_s4_kerb_wizard.html
+ 
  https://www.ibm.com/support/knowledgecenter/en/SSPT3X_4.2.0/com.ibm.swg.im.infosphere.biginsights.admin.doc/doc/admin_iop_kerberos.html
 
 ## Create streamsadmin user on Hadoop server
 Login as root in your hadoop server
 
     useradd streamsadmin
-    su - hbase
-    hbase
+    su - hdfs
+    hdfs> hadoop fs -mkdir /user/streamsadmin
     
 In the above sample the name of streamsuser is streamsadmin.
 If your streamsuser has another username, you can create a HBASE user with your user name.
@@ -300,7 +311,7 @@ The **authPrincipal** parameter specifies the Kerberos principal, which is typic
 	hbase(main):003:0> create 'streamsSample_lotr','appearance','location'
 	
 	
-The following SPL application demonstare how to connect to an HBASE via kerberos authentication.
+The following SPL application demonstrates how to connect to an HBASE via kerberos authentication.
 
 
 	/* Copyright (C) 2013-2018, International Business Machines Corporation  */
@@ -314,7 +325,7 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
 
 	/** Show three operators of HBASE toolkit.  
 	 * This SPL application demonstrates how to connect to HBASE database via kerberos authentification 
-	 * and put data into a HBASE table and get data fro a table.
+	 * It puts data into a HBASE table and gets data fro a table.
 	 * At end it shows how to scan a table from HBASE. 
 	 * 
 	 * In HBASE, the column is divided up into two parts, the columnFamily
@@ -325,7 +336,8 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
 	 * at runtime.  
 	 * At first create a test HBASE table: 
 	 * echo "create 'streamsSample_lotr','appearance','location'" | hbase shell
-	 * And copy the the HBASE configuration file hbase-site.xml and hbase.service.keytab files into etc directory.
+	 * And copy the the HBASE configuration file hbase-site.xml and hbase.service.keytab files 
+         * into etc directory of your SPL appliactaion.
 	 */
 
 	composite HBaseTest {
@@ -339,11 +351,8 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
 	type 
 		LordType = rstring character, rstring author_fname,rstring year, rstring rating, rstring title;
 
-
-
 	graph
 		
-
               stream<rstring character, rstring colF, rstring colQ, rstring value> DataGen = Custom()
 	      {
 			logic
@@ -361,9 +370,6 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
  
 		}
  
-
-  
-
     
 		() as HbasePut = HBASEPut(DataGen)
 		{
@@ -377,8 +383,6 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
 				columnQualifierAttrName : "colQ" ;
 				valueAttrName : "value" ;
 		}
-
-
 
               stream<rstring character, rstring colF, rstring colQ> QueryGen = Custom()
 	      {
@@ -397,10 +401,6 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
  
 		}
  
-
-  
-
-
 		stream<rstring character, rstring colF, rstring requestedDetail, rstring value, int32 numResults> HBaseGet = HBASEGet(QueryGen)
 		{
 			param
@@ -443,5 +443,23 @@ The following SPL application demonstare how to connect to an HBASE via kerberos
  
 		}
  
-
 	}
+
+## Check results
+
+Run the application and check the results: 
+
+Login as root in your hbase server.
+
+    su - hbase
+    kinit -k -t /etc/security/keytabs/hbase.service.keytab hbase/hdp21.hdp.ibm.com@HDP2.COM
+    hbase shell
+    hbase(main):003:0> scan'streamsSample_lotr'
+    character0                     column=location:colQ0, timestamp=1542036285421, value=value0
+    character1                     column=location:colQ1, timestamp=1542036285609, value=value1
+    character10                    column=location:colQ10, timestamp=1542036287137, value=value10
+    character11                    column=location:colQ11, timestamp=1542036287306, value=value11
+    character12                    column=location:colQ12, timestamp=1542036287475, value=value12
+    character13                    column=location:colQ13, timestamp=1542036287644, value=value13
+    ....
+
