@@ -335,8 +335,7 @@ The **authPrincipal** parameter specifies the Kerberos principal, which is typic
 
   - 3- Create a test table in you hbase server.
 
-
-Login ass root in your hadoop server.
+.   Login as root in your hadoop server.
 
       su - hbase
       kinit -k -t /etc/security/keytabs/hbase.service.keytab hbase/hdp21.hdp.ibm.com@HDP2.COM
@@ -370,10 +369,9 @@ The following SPL application (HBaseKerbersoTest.spl) demonstrates how to connec
 	 * At first create a test HBASE table: 
 	 * echo "create 'streamsSample_lotr','appearance','location'" | hbase shell
 	 * And copy the the HBASE configuration file hbase-site.xml and hbase.service.keytab files 
-         * into etc directory of your SPL appliactaion.
-         *   HBaseKerbersoTest/etc/hbase-site.xml
-         *   HBaseKerbersoTest/etc/hbase.service.keytab
-         *
+	 * into etc directory of your SPL appliactaion.
+	 *  HBaseKerbersoTest/etc/hbase-site.xml
+	 *  HBaseKerbersoTest/etc/hbase.service.keytab
 	 */
 
 	composite HBaseKerbersoTest {
