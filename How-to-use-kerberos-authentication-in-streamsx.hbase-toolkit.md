@@ -2,7 +2,15 @@
 
 The streamsx.hbase toolkit supports from version 1.3.1 **kerberos authentication**.
 
-This document describes a step by step procedure to installation and configuration of **Ambari** and start the HBASE and HBase services and using the principal and keys in stremasx.hbase toolkit.
+This document describes a step by step procedure to: 
+
+  - Installation and configuration of **Ambari** 
+
+  - Installation of HDFS and HBASE start the services 
+
+  - Enabling kerberos
+
+  - Using of principal and keys in stremasx.hbase toolkit.
 
 ## Ambari installation
 Here is a short installation and configuration guide for Ambari.
@@ -108,6 +116,7 @@ Login as root in your hadoop server and install kerberos.
 
 ### Kerberos configuration
 In the following example the realm name is HDP2 and the server is hdp21.hdp.ibm.com.
+
 You can change it with your realm name and your server name. 
 
 Edit Kerberos configuration file 
@@ -307,6 +316,7 @@ Login as root in your hadoop server
     hdfs> hadoop fs -mkdir /user/streamsadmin
     
 In the above sample the name of streamsuser is streamsadmin.
+
 If your streamsuser has another username, you can create a HBASE user with your user name.
     
     
@@ -319,17 +329,22 @@ All operators have 2 additional parameters for kerberos authentication:
 The **authKeytab** parameter specifies the kerberos keytab file that is created for the principal.
 The **authPrincipal** parameter specifies the Kerberos principal, which is typically the principal that is created for the HBase server.
 
-1- Copy hbase-seite.xml file from Hadoop server on your Streams server in etc directory of your SPL application.
-2- Copy the keytab file from Hadoop server on your Streams server in etc directory of your SPL application.
-3- Create a test table in you hbase server.
+  - 1- Copy hbase-seite.xml file from Hadoop server on your Streams server in etc directory of your SPL application.
 
-    su - hbase
-    kinit -k -t /etc/security/keytabs/hbase.service.keytab hbase/hdp21.hdp.ibm.com@HDP2.COM
-	hbase shell
-	hbase(main):003:0> create 'streamsSample_lotr','appearance','location'
+  - 2- Copy the keytab file **hbase.service.keytab** from Hadoop server on your Streams server in etc directory of your SPL application.
+
+  - 3- Create a test table in you hbase server.
+
+
+Login ass root in your hadoop server.
+
+      su - hbase
+      kinit -k -t /etc/security/keytabs/hbase.service.keytab hbase/hdp21.hdp.ibm.com@HDP2.COM
+      hbase shell
+      hbase(main):003:0> create 'streamsSample_lotr','appearance','location'
 	
 	
-The following SPL application demonstrates how to connect to an HBASE via kerberos authentication.
+The following SPL application (HBaseKerbersoTest.spl) demonstrates how to connect to an HBASE via kerberos authentication.
 
 
 	/* Copyright (C) 2013-2018, International Business Machines Corporation  */
@@ -356,9 +371,12 @@ The following SPL application demonstrates how to connect to an HBASE via kerber
 	 * echo "create 'streamsSample_lotr','appearance','location'" | hbase shell
 	 * And copy the the HBASE configuration file hbase-site.xml and hbase.service.keytab files 
          * into etc directory of your SPL appliactaion.
+         *   HBaseKerbersoTest/etc/hbase-site.xml
+         *   HBaseKerbersoTest/etc/hbase.service.keytab
+         *
 	 */
 
-	composite HBaseTest {
+	composite HBaseKerbersoTest {
 	param
 		expression<rstring> $hbaseSite : getSubmissionTimeValue("hbaseSite", "etc/hbase-site.xml") ;
 		expression<rstring> $tableName : getSubmissionTimeValue("tableName", "streamsSample_lotr") ;
