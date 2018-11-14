@@ -257,7 +257,7 @@ It is also possible to create your principals and keytab manually via kadmin too
     zookeeper/hdp21.hdp.ibm.com@HDP2.COM
 
 
-It creates keytab files and stors them in directory
+It creates keytab files and saves them in /etc directory
 
 /etc/security/keytabs
 
