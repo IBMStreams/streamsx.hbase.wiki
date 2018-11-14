@@ -2,7 +2,7 @@
 
 The streamsx.hbase toolkit supports from version 1.3.1 **kerberos authentication**.
 
-This document describes a step by step instruction for installation and configuration of **Ambari** and start the HBASE and HBase services and using the principal and keys in stremasx.hbase toolkit.
+This document describes a step by step procedure to installation and configuration of **Ambari** and start the HBASE and HBase services and using the principal and keys in stremasx.hbase toolkit.
 
 ## Ambari installation
 Here is a short installation and configuration guide for Ambari.
@@ -222,7 +222,7 @@ It restarts all service and create principals and keytab files for every user.
 
 
 
-It is also possible to create your principals and keytab via kadmin tool.
+It is also possible to create your principals and keytab manually via kadmin tool.
            
     
     kadmin -p root/admin@HDP2.COM
