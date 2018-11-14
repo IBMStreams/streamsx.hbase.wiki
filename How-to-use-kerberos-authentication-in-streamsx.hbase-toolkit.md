@@ -68,6 +68,14 @@ It is possible to change all these defaults. More details in:
 https://ambari.apache.org/1.2.3/installing-hadoop-using-ambari/content/ambari-chap2-2a.html
  
  
+
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-wizard.jpg)
+
+
+### Ambari registration of hosts
+
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-register-hosts.jpg)
+
 ## Install HBASE and HBASE.
 Launch the Ambari Install Wizard and follow the installation and configuration.
 Registration of hosts.
@@ -83,6 +91,9 @@ It takes about 30 minutes (or more dependence to the number of your services) to
 Started Services
  
  
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-services.jpg)
+
+
 Now you can login as root on your HDP server and copy the configuration files to your client:
 HBASE configuration file:
 /usr/hdp/current/hbase-client/conf/hbase-seite.xml
@@ -202,7 +213,14 @@ if everything goes well you can see like this status:
 ## Enabling of kerberos in Ambari
 Now you can open your ambari GUI and enable Kerberos.
 
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-kerberos.jpg)
+
+
 It restarts all service and create principals and keytab files for every user.
+
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-enable-kerberos.jpg)
+
+
 
 It is also possible to create your principals and keytab via kadmin tool.
            
