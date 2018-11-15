@@ -6,7 +6,7 @@ This document describes a step by step procedure to:
 
   - Installation and configuration of **Ambari** 
 
-  - Installation of HDFS and HBASE start the services 
+  - Installation of HDFS and HBASE and start the services 
 
   - Enabling kerberos
 
