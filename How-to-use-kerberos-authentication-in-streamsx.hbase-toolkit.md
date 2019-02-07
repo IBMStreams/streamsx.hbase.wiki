@@ -329,11 +329,13 @@ All operators have 2 additional parameters for kerberos authentication:
 The **authKeytab** parameter specifies the kerberos keytab file that is created for the principal.
 The **authPrincipal** parameter specifies the Kerberos principal, which is typically the principal that is created for the HBase server.
 
-  - 1- Copy hbase-seite.xml file from Hadoop server on your Streams server in etc directory of your SPL application.
+  1- Add the IP Address and host name of your HDP server in /etc/hosts file of your streams server
 
-  - 2- Copy the keytab file **hbase.service.keytab** from Hadoop server on your Streams server in etc directory of your SPL application.
+  2- Copy hbase-seite.xml file from Hadoop server on your Streams server in etc directory of your SPL application.
 
-  - 3- Create a test table in you hbase server.
+  3- Copy the keytab file **hbase.service.keytab** from Hadoop server on your Streams server in etc directory of your SPL application.
+
+  4- Create a test table in you hbase server.
 
 .   Login as root in your hadoop server.
 
