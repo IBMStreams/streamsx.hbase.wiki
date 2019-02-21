@@ -1,40 +1,49 @@
 # How to use the error output port in streamsx.hbas
-This SPL sample demonstrate how to use the Error output port in streamsx.hbase toolkit.
-The streamsx.hbase toolkit from version 3.4.0 has been improved with a new output port to return the error messages.
+This document describes how to use the Error output port in streamsx.hbase toolkit.
+The streamsx.hbase toolkit from version **3.4.0** has been improved with a new output port to return the error messages.
 
 https://github.com/IBMStreams/streamsx.hbase/releases
 
-The tuples in error output port have only one string as error message.
-The error messages contain the current time stamp, operator name error message and also the input tuple.
+The tuple in error output port have only one string as error message.
+The error messages contain the current time stamp, operator name, error message and also the input tuple.
+
 It helps the user to ﬁnd easily the root cause of errors.
+
 Here is an example:
 
 The input tuple has the following type:
 
-   <rstring tableName, rstring character, rstring colF, rstring colQ, rstring value>
+     <rstring tableName, rstring character, rstring colF, rstring colQ, rstring value>
 
 And the error message has these information:
 
-   20190219-110421 PutToTable:      Table 'streamsSample_lotrrr' does not exists. ,TUPLE{streamsSample_lotrrr,Eowyn,appearance,overall,beautiful}
+     20190219-110421 PutToTable:      Table 'streamsSample_lotrrr' does not exists. ,TUPLE{streamsSample_lotrrr,Eowyn,appearance,overall,beautiful}
 
-This SPL application shows also how to use successAttr parameter and dynamic table name coming with input tuple.
+The following SPL application shows also how to use successAttr parameter and dynamic table name coming with input tuple.
 
 At the end it shows how to use the dynamic file name in FileSink operator to create daily or hourly a new log file.
-// It creates hourly a new log file
-file : "{localtime:%Y%m%d-%H}-HBASE-errors.log" ;
+It creates hourly a new log file
+
+     file : "{localtime:%Y%m%d-%H}-HBASE-errors.log" ;
+
 for example  20190220-14-HBASE-errors.log 
-Or It creates daily a new log file
-file : "{localtime:%Y%m%d}-HBASE-errors.log" ;
+
+Or the following file parameter for FileSink operator creates daily a new log file
+
+    file : "{localtime:%Y%m%d}-HBASE-errors.log" ;
+
 for example  20190220-HBASE-errors.log 
 
 
 The log file names have a date time information to ﬁnd easily the error logs.
 
+## Create test tables
+
 Before you begin with your test, you have to create some test tables on your HBase server.
  
-echo "create 'streamsSample_lotr', 'appearance','location'" | hbase shell
-echo "create 'streamsSample_lotr1', 'appearance','location'" | hbase shell
-echo "create 'streamsSample_lotr2', 'appearance','location'" | hbase shell
+    echo "create 'streamsSample_lotr',  'appearance','location'" | hbase shell
+    echo "create 'streamsSample_lotr1', 'appearance','location'" | hbase shell
+    echo "create 'streamsSample_lotr2', 'appearance','location'" | hbase shell
 
 Copy the HBase configuration file from your server in ‘etc’ directory in your project.
 In this case it is not necessary to install and HADOOP and HBase client on your streams server.
