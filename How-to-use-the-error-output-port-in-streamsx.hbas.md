@@ -2,7 +2,7 @@
 This document describes how to use the Error output port in streamsx.hbase toolkit.
 The streamsx.hbase toolkit from version **3.4.0** has been improved with a new output port to return the error messages.
 
-https://github.com/IBMStreams/streamsx.hbase/releases
+https://github.com/IBMStreams/streamsx.hbase/releases/tag/v3.4.0
 
 The tuple in error output port have only one string as error message.
 
@@ -283,10 +283,14 @@ data/queries.csv
 
 
 Now you can make you application.
-    make
+
+     cd HBasdErrorPort
+     make
+
 It is possible to run your application in standalone mode.
 
     output/bin/standalone
+
 or you can submit your sab file as new job.
 
     streamtool submitjob output/application.HBaseErrorPort.sab
