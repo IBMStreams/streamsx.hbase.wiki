@@ -5,7 +5,8 @@ The streamsx.hbase toolkit from version **3.4.0** has been improved with a new o
 https://github.com/IBMStreams/streamsx.hbase/releases
 
 The tuple in error output port have only one string as error message.
-The error messages contain the current time stamp, operator name, error message and also the input tuple.
+
+The error messages contains the current data time stamp, operator name, error message and also the input tuple.
 
 It helps the user to ﬁnd easily the root cause of errors.
 
@@ -19,20 +20,25 @@ And the error message has these information:
 
      20190219-110421 PutToTable:      Table 'streamsSample_lotrrr' does not exists. ,TUPLE{streamsSample_lotrrr,Eowyn,appearance,overall,beautiful}
 
-The following SPL application shows also how to use successAttr parameter and dynamic table name coming with input tuple.
+The following SPL application shows also how to use **successAttr** parameter and dynamic table name **tableNameAttribute** coming with input tuple.
 
-At the end it shows how to use the dynamic file name in FileSink operator to create daily or hourly a new log file.
-It creates hourly a new log file
+At the end it shows how to use the dynamic file name in **FileSink** operator to create daily or hourly a new log file.
+
+The following file parameter for FileSink  creates hourly a new log file
 
      file : "{localtime:%Y%m%d-%H}-HBASE-errors.log" ;
 
-for example  20190220-14-HBASE-errors.log 
+For example:  
+
+     data/20190220-14-HBASE-errors.log 
 
 Or the following file parameter for FileSink operator creates daily a new log file
 
     file : "{localtime:%Y%m%d}-HBASE-errors.log" ;
 
-for example  20190220-HBASE-errors.log 
+For example:  
+
+    data/20190220-HBASE-errors.log 
 
 
 The log file names have a date time information to ﬁnd easily the error logs.
@@ -47,14 +53,33 @@ Before you begin with your test, you have to create some test tables on your HBa
 
 Copy the HBase configuration file from your server in ‘etc’ directory in your project.
 In this case it is not necessary to install and HADOOP and HBase client on your streams server.
+
 Copy the test files allAttributes.csv and queries.csv into ‘data’ directory.
-Now you can make you application.
+
+## Input files
+
+/data/allAttributes.csv
   
-make
-It is possible to run your application in standalone mode.
-output/bin/standalone
-or you can submit your sab file as new job.
-streamtool submitjob output/application.HBaseErrorPort.sab
+	#tableName,character,columnFamily,columnQualifier,value
+	streamsSample_lotr,Boromir,location,beginFellowship,travelling
+	streamsSample_lotr,Boromir,location,beginFellowship,tall
+	streamsSample_lotr,Boromir,location,beginTwoTowers,dead
+	streamsSample_lotr1,Aragorn,appearance,height,tall
+	streamsSample_lotr1,Boromir,location,beginFellowship,travelling
+	streamsSample_lotr2,Boromir,location,beginFellowship,travelling
+	streamsSample_lotr2,Boromir,location,beginTwoTowers,dead
+	streamsSample_lotr2,Gandalf,location,beginTwoTowers,dead
+	streamsSample_lotr5,Boromir,location,beginFellowship,travelling
+
+data/queries.csv
+	
+	streamsSample_lotr,Boromir,location,beginFellowship
+	streamsSample_lotr1,Gandalf,location,beginTwoTowers
+	streamsSample_lotr,Gandalf,location,tall
+	streamsSample_lotr2,Arwen,appearance,overall
+	streamsSample_lotr3,Eowyn,appearance,overall
+	streamsSample_lotr4,Harry,location,beginFellowship
+
 
 ## Makefile
 
@@ -190,12 +215,12 @@ streamtool submitjob output/application.HBaseErrorPort.sab
 		// with empty string because no entry was in the database and a value
 		// that is empty because the database value field was empty, you can use the
 		// outputCountAttribute, which gives the number of outputs found.
-		//
+		// "streamsSample_lotr,Boromir,location,beginFellowship, "1"
+		// "streamsSample_lotr","Harry","location","beginFellowship","",0  -- no row for Harry
 		// "streamsSample_lotr1","Harry","location","beginFellowship","",0  -- no row for Harry
 		// "streamsSample_lotr2","Aragorn","location","beginFellowship","",0  -- no entry for Aragorn location:beginFellowship
-		// "streamsSample_lotr3","Gandalf","appearance","beard","bushy",1
-		// "streamsSample_lotr1","Frodo","location","beginFellowship","The Shire",1
 		// In case of any error during the GET it returns the error message in GetErrors output port.
+
 		(stream<rstring tableName, rstring who, rstring infoType, rstring requestedDetail, rstring value, int32 numResults> GetQueries ;
 		stream<rstring errorText> GetErrors) = HBASEGet(ReadQueries)
 		{
@@ -255,4 +280,26 @@ streamtool submitjob output/application.HBaseErrorPort.sab
       }
 
 
+
+
+Now you can make you application.
+    make
+It is possible to run your application in standalone mode.
+
+    output/bin/standalone
+or you can submit your sab file as new job.
+
+    streamtool submitjob output/application.HBaseErrorPort.sab
+
+If everything go well, your SPL application creates some log files in data directory:
+
+For example:
+
+     data/20190220-1643-HBASE-errors.log
+
+And the log file contains information about the caused errors:
+
+    cat data/20190220-1643-HBASE-errors.log
+    "20190220-164352 , ErrorHbasePut , Table 'streamsSample_lotr5' does not exists. , TUPLE{streamsSample_lotr5,Boromir,location,beginFellowship,travelling}"
+ 
 
