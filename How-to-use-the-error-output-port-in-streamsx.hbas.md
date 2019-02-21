@@ -291,7 +291,7 @@ or you can submit your sab file as new job.
 
     streamtool submitjob output/application.HBaseErrorPort.sab
 
-If everything go well, your SPL application creates some log files in data directory:
+If everything goes well, your SPL application creates some log files in data directory:
 
 For example:
 
