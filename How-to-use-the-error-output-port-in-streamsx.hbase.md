@@ -1,4 +1,4 @@
-# How to use the error output port in streamsx.hbas
+# How to use the error output port in streamsx.hbase
 This document describes how to use the Error output port in streamsx.hbase toolkit.
 The streamsx.hbase toolkit from version **3.4.0** has been improved with a new output port to return the error messages.
 
