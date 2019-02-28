@@ -2,7 +2,6 @@
 This document describes how to use the Error output port in streamsx.hbase toolkit.
 The streamsx.hbase toolkit from version **3.4.0** has been improved with a new output port to return the error messages.
 
-https://github.com/IBMStreams/streamsx.hbase/releases/tag/v3.4.0
 
 The tuple in error output port have only one string as error message.
 
@@ -11,6 +10,23 @@ The error messages contains the current data time stamp, operator name, error me
 It helps the user to ﬁnd easily the root cause of errors.
 
 Here is an example:
+
+## Prerequisites software for this sample:
+
+IBM Streams 4.3.0.0 or higher
+
+https://www.ibm.com/support/knowledgecenter/en/SSCRJU_4.3.0/com.ibm.streams.welcome.doc/doc/kc-homepage.html
+
+streamsx.hbase toolkit Version 3.4.0 or higher
+
+https://github.com/IBMStreams/streamsx.hbase/releases/tag/v3.4.0
+
+Apacahe HBase Version 1.2 or higher
+
+https://hbase.apache.org/
+
+
+## SPL sample
 
 The input tuple has the following type:
 
