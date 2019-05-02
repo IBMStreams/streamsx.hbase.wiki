@@ -1,9 +1,8 @@
 ## How to use the parameter **tableNameAttribute** in streamsx.hbase toolkit
 This SPL sample application demonstrates 
-#### How to use **tableNameAttribute** . 
+#### How to use the parameter tableNameAttribute in all operators.
 #### How to delete rows from a HBASE table. 
 #### How to put data into a HBASE table. 
-#### How to use the parameter tableNameAttribute in all operators.
 #### How to scan rows from a HBASE table.
 We show 6 ways to scan data from a HBASE table.
 
