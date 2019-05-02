@@ -5,3 +5,5 @@ Welcome to the streamsx.hbase wiki!
 [How to use kerberos authentication in streamsx.hbase toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-kerberos-authentication-in-streamsx.hbase-toolkit)
 
 [How to use error output port in streamsx.hbase toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-the-error-output-port-in-streamsx.hbase)
+
+[How to use the parameter tableNameAttribute in streamsx.hbase toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-the-parameter-tableNameAttribute-in-streamsx.hbase-toolkit)
