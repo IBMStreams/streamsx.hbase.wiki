@@ -22,6 +22,27 @@ Apacahe HBase Version 1.2 or higher
 
 https://hbase.apache.org/  
 
+#### Preparation
+1- create an HBASE table
+
+     hbase shell
+     create 'hbase-test-table','appearance','location'
+
+2- Copy the HBASE configuration file from your HBASE server in etc directory in your SPL project.
+   And set the value of **hbaseSite** parameter in all HBASE operator to "etc/hbase-site.xml"
+
+3- If you use kerberos authentication add the authKeytab and authPrincipal parameters in all HBASE operators.
+
+   Copy the HBASE keytab from your HBASE server in your streams server in etc directory of your SPL project.
+
+   Change the value of **authKeytab** and **authPrincipal** parameters with your kerberos keytab and Principal.
+
+   Set these both parameters in all operators.
+ 
+   
+More details in 
+https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-kerberos-authentication-in-streamsx.hbase-toolkit
+	
 
 ### SPL sample	
 	
@@ -53,7 +74,7 @@ https://hbase.apache.org/
 	 * 
 	 * To run this example, initialize a table with name 'hbase-test-table' and column families appearance and location.
 	 * In hbase shell, this is 
-	 * `create 'hbase-test-table','appearance','location'`
+	 * create 'hbase-test-table','appearance','location'
 	 * 
 	 * After running, if you scan the table
 	 * scan 'hbase-test-table'
