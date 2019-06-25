@@ -43,6 +43,8 @@ For example
 
 But they are different keytab files and have different principals.
 
+More details in :
+https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-kerberos-authentication-in-streamsx.hbase-toolkit
 
 ### SPL sample
 Here is the SPL sample:
