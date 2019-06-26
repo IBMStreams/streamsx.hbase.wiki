@@ -26,6 +26,7 @@ Before you start with the SPL application, please perform the following steps:
 1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc** directory of your SPL project
    etc/hbase.headless-2.keytab
 1. Change the name of principals with your HBase principals 
+1. Copy the kerberos configuration file in the main etc directory. (/etc) 
 1. Create a test table on both HBASE databases:
 
     hbase shell
@@ -174,6 +175,7 @@ The SPL code of **HBaseSink composite**
 				staticColumnFamily : "all" ;
 				staticColumnQualifier : "all" ;
 				successAttr : "success" ;
+                                vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
 		}
 
 		()as printPutToHbase = Custom(putToHbase){
