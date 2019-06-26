@@ -21,12 +21,17 @@ Before you start with the SPL application, please perform the following steps:
    etc/hbase-site-1.xml
 1. Copy the **hbase-site-xml** file from first Hadoop Cluster 2 into **etc** directory of your SPL project
    etc/hbase-site-2.xml
-1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc/** directory of your SPL project
+1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc** directory of your SPL project
    etc/hbase.headless-1.keytab
 1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc** directory of your SPL project
    etc/hbase.headless-2.keytab
 1. Change the name of principals with your HBase principals 
 1. Copy the kerberos configuration file in the main etc directory. (/etc) 
+1. Check the HBase keytabs with kinit tool.<br />
+    For example:<br />
+    `kinit -k -t etc/hbase.headless-1.keytab  hbase-cluster1@HDP2.COM`<br />
+    `kinit -k -t etc/hbase.headless-2.keytab  hbase-cluster2@HDP2.COM`
+
 1. Create a test table on both HBASE databases:
 
     hbase shell
@@ -65,9 +70,9 @@ Here is the SPL sample:
     composite HbaseTest {
 	param
 		expression<rstring> $authKeytab1 : getSubmissionTimeValue("authKeytab1", "etc/hbase.headless-1.keytab");
-		expression<rstring> $authPrincipal1 : getSubmissionTimeValue("authPrincipal1", "hbase-hdp2@HDP2.COM");
+		expression<rstring> $authPrincipal1 : getSubmissionTimeValue("authPrincipal1", "hbase-cluster1@HDP2.COM");
 		expression<rstring> $authKeytab2 : getSubmissionTimeValue("authKeytab2", "etc/hbase.headless-2.keytab");
-		expression<rstring> $authPrincipal2 : getSubmissionTimeValue("authPrincipal2", "hbase-hdpkclu@HDP2.COM");
+		expression<rstring> $authPrincipal2 : getSubmissionTimeValue("authPrincipal2", "hbase-cluster2@HDP2.COM");
 	type
 		HbasePut = rstring table, rstring key, rstring value, rstring DR ;
 	graph
