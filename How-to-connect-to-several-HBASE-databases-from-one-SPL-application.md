@@ -103,7 +103,7 @@ Here is the SPL sample:
 				}
 
 				else {
-					printStringLn("DR parameter should be RST/ARZ/Both");
+					printStringLn("DR parameter should be hbase1/hbase2/Both");
 				}
 
 			}
