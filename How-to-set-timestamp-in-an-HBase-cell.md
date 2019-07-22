@@ -1,6 +1,6 @@
 # How to set timestamp in an HBase cell
 
- The **HBASEPut** operator in streamsx.hbase toolkit provides from version 3.7.0 2 new parameters to add time stamp:  
+ The **HBASEPut** operator in streamsx.hbase toolkit provides from version 3.7.0 two new parameters to add time stamp:  
  * **Timestamp** This parameter specifies the timestamp in milliseconds (INT64). <br>
     The timestamp allows for versioning of the HBase cells. Every time HBaes make a PUT on a table it set the timestamp. <br>
   By default this is the current time in milliseconds, but it is possible to set your own timestamp as well with this parameter.<br> 
