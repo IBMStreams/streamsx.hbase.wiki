@@ -19,14 +19,16 @@ The following SPL application demonstrates how to put time stamp in an HBase cel
      ```etc/hbase-site.xml```
   
     If your hadoop cluster is 'kerberized': <br>
- *    3- copy teh HBase keytab file from your HBase server into etc directory. <br>
+ *    3- copy teh HBase keytab file from your HBase server into etc directory of your SPL project. <br>
         ```etc/hbase.headless.keytab```
  *    4- Copy the kerberose configuration file ```krb5.conf``` in root /etc directory. <br>
- *    5- Check teh keytab  file with kinit tool. <br>
+ *    5- Check the keytab  file with kinit tool. <br>
          ```kinit -k -t etc/hbase.headless.keytab <your-hbase-principal>```
  *    6- Adapt the following SPL parameters with your your hbase principal. <br>
   
- * 7- Make the application and start it
+ * 7- Make the application and start it.
+
+In this SPL application:
  
   - ```InputStream``` creates data.
   - ```putToHbase``` puts created data by InputStream into 'timestamp-table' .
@@ -99,21 +101,24 @@ composite HbaseTimestamp {
                 TimestampAttrName : "ts" ;
                 vmArg : "-Djava.security.krb5.conf=/etc/krb5.conf" ;
         }
-
+        
+        // prints the success value after put operation.  
         ()as printPutToHbase = Custom(putToHbase){
             logic
                 onTuple putToHbase : printStringLn((rstring)putToHbase);
         }
-
+        
+        // In case of any error it prints the error message. 
         ()as printError = Custom(Error){
             logic
                 onTuple Error : printStringLn((rstring)Error);
         }
         
+        // scans the rows from 'timestamp-table'
         stream<rstring row, int32 numResults, 
-            tuple<    list<tuple<rstring value, int64 ts>> key_1, 
-                list<tuple<rstring value, int64 ts>> key_2,
-                list<tuple<rstring value, int64 ts>> key_3 > results> HbaseScan =
+            tuple< list<tuple<rstring value, int64 ts>> key_1, 
+                   list<tuple<rstring value, int64 ts>> key_2,
+                   list<tuple<rstring value, int64 ts>> key_3 > results> HbaseScan =
             HBASEScan()
         {
             param
@@ -130,7 +135,8 @@ composite HbaseTimestamp {
                 // endRow : "row_4";
                 vmArg : "-Djava.security.krb5.conf=/etc/krb5.conf" ;
         }
-
+        
+        // prints scan results 
         ()as printHbaseScan = Custom(HbaseScan){
             logic
                 onTuple HbaseScan : printStringLn((rstring)HbaseScan);
