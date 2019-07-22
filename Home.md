@@ -11,3 +11,5 @@ Welcome to the streamsx.hbase wiki!
 [How to use the parameter tableNameAttribute in streamsx.hbase toolkit](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-the-parameter-tableNameAttribute-in-streamsx.hbase-toolkit)
 
 [How to connect to several HBASE databases from one SPL application](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-connect-to-several-HBASE-databases-from-one-SPL-application)
+
+[How to set timestamp in an HBase cell](https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-set-timestamp-in-an-HBase-cell)
