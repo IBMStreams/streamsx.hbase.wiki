@@ -11,7 +11,7 @@ Cannot be used with **Timestamp** parameter.
  
 https://github.com/IBMStreams/streamsx.hbase/releases/tag/v3.7.0
 
-The following SPL application demonstrates how to put time stamp in an HBase cell.
+The following SPL application demonstrates how to put time stamp in an HBase cell.<br>
  Before you start with testing of this SPL application, please perform the following steps:
  -  1 - Create a test table on your HBase database. <br>
      ```create 'timestamp-table', 'all'```
