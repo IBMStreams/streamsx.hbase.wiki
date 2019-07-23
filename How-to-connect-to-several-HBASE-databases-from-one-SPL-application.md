@@ -54,146 +54,153 @@ https://github.com/IBMStreams/streamsx.hbase/wiki/How-to-use-kerberos-authentica
 
 ### SPL sample
 Here is the SPL sample:
+```
+/*
+This SPL application demonstrates how to put the input stream in two or several HBase databases.
+It is also possible to put one row at the same time in two different HBase databases.
+The custom operator splits the input stream in two streams.
+The HBaseSink_1 operator writes the input1 stream into HBase database 1 (hbaseSite :  "etc/hbase-site-1.xml";)
+The HBaseSink_2 operator writes the input2 stream into HBase database 2 (hbaseSite :  "etc/hbase-site-2.xml";)
 
-    /*
-    This SPL application demonstrates how to put the input stream in two or several HBase databases.
-    It is also possible to put one row at the same time in two different HBase databases.
-    The custom operator splits the input stream in two streams.
-    The HBaseSink_1 operator writes the input1 stream into HBase database 1 (hbaseSite :  "etc/hbase-site-1.xml";)
-    The HBaseSink_2 operator writes the input2 stream into HBase database 2 (hbaseSite :  "etc/hbase-site-2.xml";)
-  
-    */
-    namespace application ;
+*/
+namespace application ;
 
-    use com.ibm.streamsx.hbase::HBASEPut ;
+use com.ibm.streamsx.hbase::HBASEPut ;
 
-    composite HbaseTest {
-	param
-		expression<rstring> $authKeytab1 : getSubmissionTimeValue("authKeytab1", "etc/hbase.headless-1.keytab");
-		expression<rstring> $authPrincipal1 : getSubmissionTimeValue("authPrincipal1", "hbase-cluster1@HDP2.COM");
-		expression<rstring> $authKeytab2 : getSubmissionTimeValue("authKeytab2", "etc/hbase.headless-2.keytab");
-		expression<rstring> $authPrincipal2 : getSubmissionTimeValue("authPrincipal2", "hbase-cluster2@HDP2.COM");
-	type
-		HbasePut = rstring table, rstring key, rstring value, rstring DR ;
-	graph
+composite HbaseTest {
+param
+    expression<rstring> $authKeytab1 : getSubmissionTimeValue("authKeytab1", "etc/hbase.headless-1.keytab");
+    expression<rstring> $authPrincipal1 : getSubmissionTimeValue("authPrincipal1", "hbase-cluster1@HDP2.COM");
+    expression<rstring> $authKeytab2 : getSubmissionTimeValue("authKeytab2", "etc/hbase.headless-2.keytab");
+    expression<rstring> $authPrincipal2 : getSubmissionTimeValue("authPrincipal2", "hbase-cluster2@HDP2.COM");
+type
+    HbasePut = rstring table, rstring key, rstring value, rstring DR ;
+graph
 
-	// read input files
-	// The csv file (data/input.csv) has in the last column the name of HBase cluster 
-	// #table, key, value, DR
-	// test_table, key1, value1, hbase1
-	// test_table, key2, value2, hbase2
-	// test_table, key3, value2, Both
+// read input files
+// The csv file (data/input.csv) has in the last column the name of HBase cluster 
+// #table, key, value, DR
+// test_table, key1, value1, hbase1
+// test_table, key2, value2, hbase2
+// test_table, key3, value2, Both
 
-		stream<HbasePut> readInputs = FileSource(){
-			param
-				file : "input.csv" ;
-				format : csv ;
-		}
+    stream<HbasePut> readInputs = FileSource(){
+        param
+            file : "input.csv" ;
+            format : csv ;
+    }
 
-		// This custom operator splits the input streams in two separate streams (conditional to the value of "DR")
-		(stream<HbasePut> Input_1 ; stream<HbasePut> Input_2)= Custom(readInputs as I){
-			logic
-			onTuple readInputs : {
-				printStringLn((rstring)readInputs);
-				if(DR == "hbase1"){
-					submit(I, Input_1);
-				}
+    // This custom operator splits the input streams in two separate streams (conditional to the value of "DR")
+    (stream<HbasePut> Input_1 ; stream<HbasePut> Input_2)= Custom(readInputs as I){
+        logic
+        onTuple readInputs : {
+            printStringLn((rstring)readInputs);
+            if(DR == "hbase1"){
+                submit(I, Input_1);
+            }
 
-				else if(DR == "hbase2"){
-					submit(I, Input_2);
-				}
+            else if(DR == "hbase2"){
+                submit(I, Input_2);
+            }
 
-				else if(DR == "Both"){
-					submit(I, Input_1);
-					submit(I, Input_2);
-				}
+            else if(DR == "Both"){
+                submit(I, Input_1);
+                submit(I, Input_2);
+            }
 
-				else {
-					printStringLn("DR parameter should be hbase1/hbase2/Both");
-				}
+            else {
+                printStringLn("DR parameter should be hbase1/hbase2/Both");
+            }
 
-			}
-
-		}
-
-		()as HBaseSink_1 = HBaseSink(Input_1){
-			param
-				authKeytab : $authKeytab1 ;
-				authPrincipal : $authPrincipal1 ;
-				hbaseSite : "etc/hbase-site-1.xml" ;
-		}
-
-		()as HBaseSink_2 = HBaseSink(Input_2){
-			param
-				authKeytab : $authKeytab2 ;
-				authPrincipal : $authPrincipal2 ;
-				hbaseSite : "etc/hbase-site-2.xml" ;
-		}
-
-		/*
-
-		// It is also possibe to write the data into 3. or 4. HBase cluster 
-
- 	       () as ANOTHER_sndHBaseSin = HBaseSink(input3){
-		    param
-		        authKeytab 	: $authKeytab3;
-		        authPrincipal 	: $authPrincipal3; 
-		        hbaseSite 	: "etc/hbase-site-3.xml";
-	        }
-		*/
-	}
-
-----------------------------
-The SPL code of **HBaseSink composite** 
-
-     /*
-     //  This composite is wrapper for HBASEPut operator.
-     //  The HBASEPut needs 3 parameters to connect to a HBse server. 
-     //  authKeytab : A keytab is a file containing pairs of Kerberos principals 
-     //  and encrypted keys that are derived from the Kerberos password.
-     //  authPrincipal: A Kerberos principal for keytab .
-     //  hbaseSite: The HBase configuration file hbase-site.xml.   
-     */
-     namespace application ;
-
-     use com.ibm.streamsx.hbase::HBASEPut ;
-
-     public composite HBaseSink(input Data ) {
-	param
-		expression<rstring> $authKeytab ;
-		expression<rstring> $authPrincipal ;
-		expression<rstring> $hbaseSite ;
-	graph
-		()as printData = Custom(Data){
-			logic
-				onTuple Data : printStringLn((rstring)Data);
-		}
-
-		(stream<boolean success> putToHbase ; stream<rstring errorText> Error)= HBASEPut(Data){
-			param
-				authPrincipal : $authPrincipal ;
-				authKeytab : $authKeytab ;
-				hbaseSite : $hbaseSite ;
-				tableNameAttribute : table ;
-				rowAttrName : "key" ;
-				valueAttrName : "value" ;
-				staticColumnFamily : "all" ;
-				staticColumnQualifier : "all" ;
-				successAttr : "success" ;
-                                vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
-		}
-
-		()as printPutToHbase = Custom(putToHbase){
-			logic
-				onTuple putToHbase : printStringLn((rstring)putToHbase);
-		}
-
-		()as printError = Custom(Error){
-			logic
-				onTuple Error : printStringLn((rstring)Error);
-		}
+        }
 
     }
 
+    ()as HBaseSink_1 = HBaseSink(Input_1){
+        param
+            authKeytab : $authKeytab1 ;
+            authPrincipal : $authPrincipal1 ;
+            hbaseSite : "etc/hbase-site-1.xml" ;
+    }
+
+    ()as HBaseSink_2 = HBaseSink(Input_2){
+        param
+            authKeytab : $authKeytab2 ;
+            authPrincipal : $authPrincipal2 ;
+            hbaseSite : "etc/hbase-site-2.xml" ;
+    }
+
+    /*
+
+    // It is also possibe to write the data into 3. or 4. HBase cluster 
+
+       () as ANOTHER_sndHBaseSin = HBaseSink(input3){
+        param
+            authKeytab     : $authKeytab3;
+            authPrincipal     : $authPrincipal3; 
+            hbaseSite     : "etc/hbase-site-3.xml";
+        }
+    */
+}
+
+
+```
+
+----------------------------
+The SPL code of **HBaseSink composite** 
+```
+/*
+//  This composite is a wrapper for HBASEPut operator.
+//  The HBAS operators needs at least 3 parameters to connect to a HBase server. 
+//  1- hbaseSite: The HBase configuration file hbase-site.xml.   
+//  2- authKeytab : A keytab is a file containing pairs of Kerberos principals 
+//     and encrypted keys that are derived from the Kerberos password.
+//  3- authPrincipal: A Kerberos principal for keytab .
+//  */
+
+namespace application ;
+use com.ibm.streamsx.hbase::HBASEPut ;
+
+public composite HBaseSink(input Data ) {
+    param
+        expression<rstring> $authKeytab ;
+        expression<rstring> $authPrincipal ;
+        expression<rstring> $hbaseSite ;
+    graph
+
+        // prints input data
+        ()as printData = Custom(Data){
+            logic
+                onTuple Data : printStringLn((rstring)Data);
+        }
+
+        // puts tuples from input data into a HBase table                 
+        (stream<boolean success> putToHbase ; stream<rstring errorText> Error)= HBASEPut(Data){
+            param
+                authPrincipal : $authPrincipal ;
+                authKeytab : $authKeytab ;
+                hbaseSite : $hbaseSite ;
+                tableNameAttribute : table ;
+                rowAttrName : "key" ;
+                valueAttrName : "value" ;
+                staticColumnFamily : "all" ;
+                staticColumnQualifier : "all" ;
+                successAttr : "success" ;
+                vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
+        }
+
+        // print the value of success attribute 
+        ()as printPutToHbase = Custom(putToHbase){
+            logic
+                onTuple putToHbase : printStringLn((rstring)putToHbase);
+        }
+        
+        // prints error messages in case of any error during the put action
+        ()as printError = Custom(Error){
+            logic
+                onTuple Error : printStringLn((rstring)Error);
+        }
+    }
+```
 
 
