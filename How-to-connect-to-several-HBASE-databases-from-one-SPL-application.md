@@ -15,37 +15,33 @@ The following SPL sample demonstrates how to connect from one IBM stream applica
 Before you start with the SPL application, please perform the following steps:
 
 
-1. Add the IP Address and the host names of both Hadoop clusters into **/etc/hosts** file of stream server.
-1. Copy the **hbase-site-xml** file from Hadoop Cluster 1 into **etc** directory of your SPL project.
-   etc/hbase-site-1.xml
-1. Copy the **hbase-site-xml** file from Hadoop Cluster 2 into **etc** directory of your SPL project
-   etc/hbase-site-2.xml
-1. Copy the hbase-user keytab from Hadoop Cluster 1 into **etc** directory of your SPL project
-   etc/hbase.headless-1.keytab
-1. Copy the hbase-user keytab from Hadoop Cluster 2 into **etc** directory of your SPL project
-   etc/hbase.headless-2.keytab
-1. Change the name of principals with your HBase principals 
-1. Copy the kerberos configuration file from your kerberos server in the main etc directory of your stream server. (/etc) 
+1. Add the IP Address and the host names of both Hadoop clusters into ```/etc/hosts``` file of stream server.
+1. Copy the **hbase-site-xml** file from Hadoop Cluster 1 into **etc** directory of your SPL project and rename it to:<br/>
+   ```etc/hbase-site-1.xml```
+1. Copy the **hbase-site-xml** file from Hadoop Cluster 2 into **etc** directory of your SPL project and rename it to: <br/>
+   ```etc/hbase-site-2.xml```
+1. Copy the hbase-user keytab from Hadoop Cluster 1 into **etc** directory of your SPL project and rename it to: <br/>
+   ```etc/hbase.headless-1.keytab```
+1. Copy the hbase-user keytab from Hadoop Cluster 2 into **etc** directory of your SPL project and rename it to:<br/>
+   ```etc/hbase.headless-2.keytab```
+1. Change the name of principals with your HBase principals in SPL file. 
+1. Copy the kerberos configuration file from your kerberos server in the main etc directory of your stream server. <br/> 
+```/etc/krb5.conf``` 
 1. Check the HBase keytabs with kinit tool.<br />
     For example:<br />
-    `kinit -k -t etc/hbase.headless-1.keytab  hbase-cluster1@HDP2.COM`<br />
+    `kinit -k -t etc/hbase.headless-1.keytab  hbase-cluster1@HDP2.COM`<br/>
     `kinit -k -t etc/hbase.headless-2.keytab  hbase-cluster2@HDP2.COM`
 
-1. Create a test table on both HBASE databases:
-
-    hbase shell
-    create 'test_table' , all' 
-
-In some configuration the **Kerberos key distribution centre** is installed on the same Hadoop server.
-
+1. Create a test table on both HBASE databases:<br/>
+`hbase shell`<br/> 
+`create 'test_table' , all'`
+ 
+In some configuration the **Kerberos key distribution centre** is installed on the same Hadoop server.<br/>
 Make sure that the both Hadoop server have the same **realm** as kerberos configuration.
 
-The ambari creates for two Hadoop servers separate keytab files with the same name.
-
-For example
-
-   /etc/security/keytabs/hbase.headless.keytab
-
+The **ambari** creates for two Hadoop servers separate keytab files with the same name.<br/>
+For example: <br/>
+```/etc/security/keytabs/hbase.headless.keytab```<br/>
 But they are different keytab files and have different principals.
 
 More details in :
@@ -60,7 +56,6 @@ It is also possible to put one row at the same time in two different HBase datab
 The custom operator splits the input stream in two streams.
 The HBaseSink_1 operator writes the input1 stream into HBase database 1 (hbaseSite :  "etc/hbase-site-1.xml";)
 The HBaseSink_2 operator writes the input2 stream into HBase database 2 (hbaseSite :  "etc/hbase-site-2.xml";)
-
 */
 namespace application ;
 
