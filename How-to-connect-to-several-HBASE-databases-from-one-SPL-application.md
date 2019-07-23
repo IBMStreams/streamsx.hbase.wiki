@@ -1,32 +1,31 @@
 # How to connect to several HBASE databases from one SPL application
 
-With the new version of **streamsx.hbase** toolkit (version 3.6.0 or higher ) it is possible to connect to several HBASE databases from one IBM stream SPL application.
+With the new version of **streamsx.hbase** toolkit (version 3.6.0 or higher ) it is possible to connect to several HBase databases from one IBM stream SPL application.
 
 https://github.com/IBMStreams/streamsx.hbase/releases
 
-It is possible to read data from one HBASE database and write them into other HBASE database.
+It is possible to read data from one HBase database and write them into other HBase database.
 
-Or it is possible to split the incoming streams in two or  **n**  streams and write every stream in a different HBASE database.
-
+Or it is possible to split the incoming streams in two or  **n**  streams and write every stream in a different HBase database.
 
 ### Preparation
 
-The following SPL sample demonstrates how to connect from one IBM stream application to two different HDFS servers.   
+The following SPL sample demonstrates how to connect from one IBM stream application to two different HBase servers.   
 
 Before you start with the SPL application, please perform the following steps:
 
 
-1. Add the IP Address and the host names of both HAdoop clusters into **/etc/hosts** file of stream server.
-1. Copy the **hbase-site-xml** file from first Hadoop Cluster 1 into **etc** directory of your SPL project.
+1. Add the IP Address and the host names of both Hadoop clusters into **/etc/hosts** file of stream server.
+1. Copy the **hbase-site-xml** file from Hadoop Cluster 1 into **etc** directory of your SPL project.
    etc/hbase-site-1.xml
-1. Copy the **hbase-site-xml** file from first Hadoop Cluster 2 into **etc** directory of your SPL project
+1. Copy the **hbase-site-xml** file from Hadoop Cluster 2 into **etc** directory of your SPL project
    etc/hbase-site-2.xml
-1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc** directory of your SPL project
+1. Copy the hbase-user keytab from Hadoop Cluster 1 into **etc** directory of your SPL project
    etc/hbase.headless-1.keytab
-1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc** directory of your SPL project
+1. Copy the hbase-user keytab from Hadoop Cluster 2 into **etc** directory of your SPL project
    etc/hbase.headless-2.keytab
 1. Change the name of principals with your HBase principals 
-1. Copy the kerberos configuration file in the main etc directory. (/etc) 
+1. Copy the kerberos configuration file from your kerberos server in the main etc directory of your stream server. (/etc) 
 1. Check the HBase keytabs with kinit tool.<br />
     For example:<br />
     `kinit -k -t etc/hbase.headless-1.keytab  hbase-cluster1@HDP2.COM`<br />
@@ -74,12 +73,12 @@ param
     expression<rstring> $authKeytab2 : getSubmissionTimeValue("authKeytab2", "etc/hbase.headless-2.keytab");
     expression<rstring> $authPrincipal2 : getSubmissionTimeValue("authPrincipal2", "hbase-cluster2@HDP2.COM");
 type
-    HbasePut = rstring table, rstring key, rstring value, rstring DR ;
+    HbasePut = rstring table, rstring key, rstring value, rstring hbaseSite ;
 graph
 
 // read input files
 // The csv file (data/input.csv) has in the last column the name of HBase cluster 
-// #table, key, value, DR
+// #table, key, value, hbaseSite
 // test_table, key1, value1, hbase1
 // test_table, key2, value2, hbase2
 // test_table, key3, value2, Both
@@ -90,26 +89,26 @@ graph
             format : csv ;
     }
 
-    // This custom operator splits the input streams in two separate streams (conditional to the value of "DR")
+    // This custom operator splits the input streams in two separate streams (conditional to the value of "hbaseSite")
     (stream<HbasePut> Input_1 ; stream<HbasePut> Input_2)= Custom(readInputs as I){
         logic
         onTuple readInputs : {
             printStringLn((rstring)readInputs);
-            if(DR == "hbase1"){
+            if(hbaseSite == "hbase1"){
                 submit(I, Input_1);
             }
 
-            else if(DR == "hbase2"){
+            else if(hbaseSite == "hbase2"){
                 submit(I, Input_2);
             }
 
-            else if(DR == "Both"){
+            else if(hbaseSite == "Both"){
                 submit(I, Input_1);
                 submit(I, Input_2);
             }
 
             else {
-                printStringLn("DR parameter should be hbase1/hbase2/Both");
+                printStringLn("hbaseSite parameter should be hbase1 or hbase2 or Both");
             }
 
         }
