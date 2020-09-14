@@ -29,5 +29,5 @@ The com.ibm.streamsx.hbase uses the same configuration information from the hbas
 
 Please check for more details the samples in:
 
-https://github.com/IBMStreams/streamsx.hbase/tree/master/samples
+https://github.com/IBMStreams/streamsx.hbase/tree/develop/samples
 
