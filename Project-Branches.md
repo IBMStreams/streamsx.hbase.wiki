@@ -9,7 +9,7 @@ There are two types of branches in the toolkit:
 
 Current Branches:
 
-- Master - active development branch
+- develop - active development branch
 - v2.1.x_m - maintenance branch for Streams 4.2
 - streams_4.1.x - maintenance branch for Streams 4.1 
 - streams_3.2.1 - targeted for Streams 3.2.1.x
